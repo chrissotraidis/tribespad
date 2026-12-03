@@ -54,7 +54,7 @@
   },
   {
    "path": "generated/integration-review/guest-threads/macos/result.json",
-   "sha256": "48a38fa3adfa9b388db2a69785754d49eb5eae7f30d341557e6769129bbe2060",
+   "sha256": "f59d06efa68aab6ccfaac7b1b08b58835ef4e203aff6c9e8671864a448be1fa9",
    "base": "none",
    "patch": "596b01e8eb069ceb.zst"
   },
@@ -132,7 +132,7 @@
   },
   {
    "path": "generated/integration-review/sdl-io/result.json",
-   "sha256": "153458ddc2895a83acc0ab6b52ac3a92bbbd67925b80d87b81f013fab326fdbd",
+   "sha256": "73f4655cb8ac0a39a75ac4e03a0d5c1b83af04c0d110c7fe0431524666962d8b",
    "base": "none",
    "patch": "c7f2e10cbee1c0e0.zst"
   },
