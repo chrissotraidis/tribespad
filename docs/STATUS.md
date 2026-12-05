@@ -3,6 +3,12 @@
 The detailed status, known issues and roadmap. The current release and a summary are in the
 [README](../README.md#current-status).
 
+## To do: week of 7 December 2026
+
+1. **TV retest (Chris).** 0.3.2 (8) with [#47](https://github.com/chrissotraidis/tribespad/pull/47) (the Tribes 2 crash on Play, TV display) is on Chris's iPad.
+2. **Mac fullscreen ([#46](https://github.com/chrissotraidis/tribespad/pull/46), Mr-NET247).** The PR's Mac app builds and is signed. Try the fullscreen switch and the Vengeance resolution menu by hand, then merge.
+3. **Open bug.** Starsiege stops taking input with a controller.
+
 ## Status in detail
 
 | Question | Answer |
