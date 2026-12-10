@@ -16,6 +16,8 @@
 #include "mobile-engine-launch-config.h"
 #if TARGET_OS_IOS
 #include "launcher.h"
+#else
+#include "mac_session_log.h"
 #endif
 extern int tribes_mobile_engine_main(int,char **);
 #if TB_STARSIEGE
@@ -219,10 +221,26 @@ static void tb_keep_log(void){
     fprintf(stderr,"TribesPad %s (%s) on %s, iOS %s\n",[info[@"CFBundleShortVersionString"]?:@"dev" UTF8String],
         [info[@"CFBundleVersion"]?:@"0" UTF8String],UIDevice.currentDevice.model.UTF8String,UIDevice.currentDevice.systemVersion.UTF8String);
 }
+#else
+/* On macOS, launcher_mac.m redirects stdout/stderr to ~/Library/Logs/TribesPad/TribesPad.log
+   before execv. If TribesPadEngine is launched directly with stderr on /dev/null,
+   open the same session log here. Always unbuffer stderr and record the app/OS header. */
+static void tb_keep_log(void){
+    struct stat err,null;
+    if(!fstat(STDERR_FILENO,&err)&&!stat("/dev/null",&null)&&S_ISCHR(err.st_mode)&&err.st_rdev==null.st_rdev){
+        NSString *logs=[NSSearchPathForDirectoriesInDomains(NSLibraryDirectory,NSUserDomainMask,YES).firstObject stringByAppendingPathComponent:@"Logs/TribesPad"];
+        [NSFileManager.defaultManager createDirectoryAtPath:logs withIntermediateDirectories:YES attributes:nil error:nil];
+        (void)tb_redirect_session_log_in_dir(logs.fileSystemRepresentation,"TribesPad");
+    }
+    setvbuf(stderr,NULL,_IONBF,0);
+    NSDictionary *info=NSBundle.mainBundle.infoDictionary;
+    fprintf(stderr,"TribesPad %s (%s) on macOS %s\n",[info[@"CFBundleShortVersionString"]?:@"dev" UTF8String],
+        [info[@"CFBundleVersion"]?:@"0" UTF8String],NSProcessInfo.processInfo.operatingSystemVersionString.UTF8String);
+}
 #endif
 int main(int argc,char **argv){
-#if TARGET_OS_IOS
     tb_keep_log();
+#if TARGET_OS_IOS
     tb_adopt_window_scene();
     tb_filter_controller_presses();
     tb_audio_session();

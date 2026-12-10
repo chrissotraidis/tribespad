@@ -20,6 +20,7 @@
 #include "starsiege_paths.h"
 #include "vengeance_paths.h"
 #include "t1_live.h"
+#include "mac_session_log.h"
 
 static NSString * const TBRepository=@"https://github.com/chrissotraidis/tribespad";
 static NSString * const TBStarsiegePlan=@"https://github.com/chrissotraidis/tribespad#get-tribespad";
@@ -311,6 +312,13 @@ static TBChoice tb_choice;
 }
 @end
 
+static BOOL tb_redirect_log(NSString *stem){
+    if(getenv("TRIBESPAD_KEEP_STDIO"))return YES;
+    NSString *logs=[NSSearchPathForDirectoriesInDomains(NSLibraryDirectory,NSUserDomainMask,YES).firstObject stringByAppendingPathComponent:@"Logs/TribesPad"];
+    [NSFileManager.defaultManager createDirectoryAtPath:logs withIntermediateDirectories:YES attributes:nil error:nil];
+    return tb_redirect_session_log_in_dir(logs.fileSystemRepresentation,stem.UTF8String)!=0;
+}
+
 static int tb_exec(TBChoice choice){
     if(choice==TBVengeance){
         /* The same storage and game folder as on iOS (vengeance_paths.m); the engine
@@ -320,10 +328,7 @@ static int tb_exec(TBChoice choice){
         if(!storage||!tb_vengeance_prepare_paths(tb_data(@"").fileSystemRepresentation,storage.fileSystemRepresentation,paths)){
             fprintf(stderr,"TribesPad: Vengeance storage unavailable\n");return 125;}
         setenv("VENGEANCE_CONTENT",paths[4],1);
-        NSString *logs=[NSSearchPathForDirectoriesInDomains(NSLibraryDirectory,NSUserDomainMask,YES).firstObject stringByAppendingPathComponent:@"Logs/TribesPad"];
-        [NSFileManager.defaultManager createDirectoryAtPath:logs withIntermediateDirectories:YES attributes:nil error:nil];
-        NSString *log=[logs stringByAppendingPathComponent:@"Vengeance.log"];
-        if(!getenv("TRIBESPAD_KEEP_STDIO")&&(!freopen(log.fileSystemRepresentation,"w",stdout)||!freopen(log.fileSystemRepresentation,"a",stderr)))return 125;
+        if(!tb_redirect_log(@"Vengeance"))return 125;
         if(chdir(paths[2]))return 125;
         char *engine=strdup(tb_macos(@"VengeanceEngine").fileSystemRepresentation);
         char *args[]={engine,paths[0],paths[1],paths[2],paths[3],"-console",NULL};
@@ -334,17 +339,15 @@ static int tb_exec(TBChoice choice){
         char *paths[5];
         if(!support||!tb_starsiege_prepare_paths(tb_data(@"").fileSystemRepresentation,[support.path stringByAppendingPathComponent:@"TribesPad"].fileSystemRepresentation,paths)){
             fprintf(stderr,"TribesPad: Starsiege storage unavailable\n");return 125;}
-        NSString *logs=[NSSearchPathForDirectoriesInDomains(NSLibraryDirectory,NSUserDomainMask,YES).firstObject stringByAppendingPathComponent:@"Logs/TribesPad"];
-        [NSFileManager.defaultManager createDirectoryAtPath:logs withIntermediateDirectories:YES attributes:nil error:nil];
-        NSString *log=[logs stringByAppendingPathComponent:@"Starsiege.log"];
-        if(!getenv("TRIBESPAD_KEEP_STDIO")&&(!freopen(log.fileSystemRepresentation,"w",stdout)||!freopen(log.fileSystemRepresentation,"a",stderr)))return 125;
+        if(!tb_redirect_log(@"Starsiege"))return 125;
         if(chdir(paths[2]))return 125;
         char *engine=strdup(tb_macos(@"StarsiegeEngine").fileSystemRepresentation);
         char *args[]={engine,paths[0],paths[1],paths[2],paths[3],NULL};
         fflush(NULL);execv(engine,args);perror("TribesPad: StarsiegeEngine");return 126;
     }
+    if(!tb_redirect_log(@"TribesPad"))return 125;
     char *engine=strdup(tb_macos(@"TribesPadEngine").fileSystemRepresentation),*args[]={engine,NULL};
-    execv(engine,args);perror("TribesPad: TribesPadEngine");return 126;
+    fflush(NULL);execv(engine,args);perror("TribesPad: TribesPadEngine");return 126;
 }
 
 static void tb_snapshot(NSString *path){

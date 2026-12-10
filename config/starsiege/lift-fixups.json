@@ -48,6 +48,30 @@
    "length": 2,
    "why": "remoteLH_CHMEM: jl to 0x401312 lands inside 'mov eax, 0x62E394' (00 C3) and then on int3 at 0x401314, a fault on Windows too. Trap loudly if taken.",
    "llasm": ";jl 0x401312 (inside an instruction)|lshr tmp1, eflags, OF_SHIFT - SF_SHIFT|xor tmp1, tmp1, eflags|and tmp1, tmp1, SF|ctcallnz tmp1, hp_trap_4012B5|tcall hp_loc_4012B7|endp|proc hp_trap_4012B5|call halopad_trap_unimplemented 0x4012b5|tcall hp_loc_4012B7|endp|proc hp_loc_4012B7"
+  },
+  {
+   "address": "0x4899BE",
+   "length": 3,
+   "why": "findItemByDescription: DataBlockManager::processEvent resizes dataBlocks[5] to totalCount and zero-fills unreceived slots while joining a server, so getDataBlock(esi, 5) returns NULL before all ItemData blocks arrive. Original mov ecx, [eax+0x20] faults at 0x20; skip NULL slots or NULL descriptions.",
+   "llasm": ";mov ecx, [eax+0x20] (skip NULL datablock slot)|ctcallz eax, loc_4899CF|tcall hp_loc_4899BE_load|endp|proc hp_loc_4899BE_load|add tmp0, eax, 0x20|load ecx, tmp0, 1|ctcallz ecx, loc_4899CF|tcall hp_loc_4899C1|endp|proc hp_loc_4899C1"
+  },
+  {
+   "address": "0x489B3E",
+   "length": 3,
+   "why": "getItemDesc: getDataBlock(id, 5) returns NULL for unreceived ItemData slots during server join. Return empty string (loc_489B42) instead of faulting on [eax+0x20].",
+   "llasm": ";mov eax, [eax+0x20] (return empty string for NULL datablock slot)|ctcallz eax, loc_489B42|tcall hp_loc_489B3E_load|endp|proc hp_loc_489B3E_load|add tmp0, eax, 0x20|load eax, tmp0, 1|ctcallz eax, loc_489B42|tcall hp_loc_489B41|endp|proc hp_loc_489B41"
+  },
+  {
+   "address": "0x4343F7",
+   "length": 3,
+   "why": "DataBlockManager::getDataBlockName: sparse/unreceived datablock slots are NULL until their DataBlockEvent arrives. Return NULL (loc_4343FD) instead of faulting on [edx+0x4].",
+   "llasm": ";mov eax, [edx+0x4] (return NULL for NULL datablock slot)|ctcallz edx, loc_4343FD|tcall hp_loc_4343F7_load|endp|proc hp_loc_4343F7_load|add tmp0, edx, 0x4|load eax, tmp0, 1|tcall hp_loc_4343FA|endp|proc hp_loc_4343FA"
+  },
+  {
+   "address": "0x434448",
+   "length": 3,
+   "why": "DataBlockManager::findDataBlockByName: iterates 0..size()-1 while unreceived datablock slots are NULL. Skip NULL slots or NULL names instead of faulting on [edx+0x4].",
+   "llasm": ";mov eax, [edx+0x4] (skip NULL datablock slot)|ctcallz edx, loc_434459|tcall hp_loc_434448_load|endp|proc hp_loc_434448_load|add tmp0, edx, 0x4|load eax, tmp0, 1|ctcallz eax, loc_434459|tcall hp_loc_43444B|endp|proc hp_loc_43444B"
   }
  ],
  "pointers": [

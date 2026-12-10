@@ -48,11 +48,17 @@ FPS counter and session log.
 
 - **Tribes: Vengeance terrain:** one terrain texture is reported not to tile correctly (it
   looks stretched); everything else on the maps draws as the original does.
-- **Crashes in online play.** Each crash so far was a Windows or OpenGL function the
-  translated game had not reached before. TribesPad now keeps a session log in its
-  app data (`Library/Logs/TribesPad.log`, previous session beside it); attach it to an
-  issue. Every OpenGL 1.1 function the game loads is now either implemented or a logged
-  no-op, so that family of crashes should be over.
+- **Crashes in online play and Mac sessions.** Each crash so far was a Windows or OpenGL
+  function the translated game had not reached before, or an unguarded NULL pointer in
+  game/QoL code (such as `IFC22` `setUIScale` with legacy raster fonts and Starsiege
+  datablock lookups while joining a server, both fixed for [#49](https://github.com/chrissotraidis/tribespad/issues/49)).
+  TribesPad keeps a session log in its app data on iOS (`Library/Logs/TribesPad.log`,
+  previous session beside it) and on macOS (`~/Library/Logs/TribesPad/TribesPad.log`,
+  `Starsiege.log`, `Vengeance.log`, each with its `.previous.log` beside it); attach it
+  to an issue. One mid-match Tribes 2 crash in [#49](https://github.com/chrissotraidis/tribespad/issues/49)
+  (`Player::getVelocity` at `loc_5DA120`, guest `0x00300218`) had no Mac session log and
+  remains open pending a log if it recurs. Every OpenGL 1.1 function the game loads is
+  now either implemented or a logged no-op, so that family of crashes should be over.
 - **Performance.** Online matches can lag on busy maps, and loading datablocks takes a
   while. High ping is usually distance: most servers are in North America.
 - **Hosting.** HOST works for a local game with bots. Registering a hosted server on the
