@@ -57,7 +57,8 @@ for name,h in timing_test['sources_sha256'].items():assert sha(R/name)==h,name
 mobile_inputs=out/'mobile-inputs';mobile_inputs.mkdir(exist_ok=True)
 qol_sources=[p for p in sources if p.name=='qol-patched.ll'];assert len(qol_sources)==1
 from mobile_gpu_sync import prepare as mobile_sync
-mobile_qol=mobile_inputs/'qol-patched.ll';mobile_qol.write_text(mobile_sync(mobile_timing(qol_sources[0].read_text())))
+from mobile_ui_scale import translate as mobile_ui_scale
+mobile_qol=mobile_inputs/'qol-patched.ll';mobile_qol.write_text(mobile_ui_scale(mobile_sync(mobile_timing(qol_sources[0].read_text()))))
 sources[sources.index(qol_sources[0])]=mobile_qol
 from mobile_renderer_hooks import prepare as mobile_hooks
 hook_proof=R/'generated/integration-review/code-revision-mobile/result.json'
