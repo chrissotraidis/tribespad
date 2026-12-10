@@ -6,9 +6,9 @@
 
 int ss_controller_poll(SsPad *pad){
     @autoreleasepool{
-        GCController *controller=GCController.current;
-        if(!controller)for(GCController *c in GCController.controllers)if(c.extendedGamepad){controller=c;break;}
-        GCExtendedGamepad *p=controller.extendedGamepad;if(!p)return 0;
+        GCExtendedGamepad *p=GCController.current.extendedGamepad;
+        if(!p)for(GCController *c in GCController.controllers)if(c.extendedGamepad){p=c.extendedGamepad;break;}
+        if(!p)return 0;
         pad->lx=p.leftThumbstick.xAxis.value;pad->ly=p.leftThumbstick.yAxis.value;
         pad->up=p.dpad.up.pressed;pad->down=p.dpad.down.pressed;pad->left=p.dpad.left.pressed;pad->right=p.dpad.right.pressed;
         pad->rx=p.rightThumbstick.xAxis.value;pad->ry=p.rightThumbstick.yAxis.value;

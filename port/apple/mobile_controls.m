@@ -176,6 +176,7 @@ static void tb_set(NSString *key,double value){[NSUserDefaults.standardUserDefau
 -(void)holdKeyBriefly:(SDL_Scancode)code;
 @property(nonatomic,strong) TBQuickChatView *quickChat;
 -(void)showQuickChat;
+-(void)dismissQuickChat:(BOOL)clearOwnership;
 -(void)sendChatKeys:(NSString *)keys;
 -(void)sendRequest:(NSString *)request;
 -(void)sendRequest:(NSString *)request extra:(NSString *)extra;
@@ -789,6 +790,15 @@ static TBChatNode *tb_starsiege_chat_tree(void){
     [self mouseChanged:nil];
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(controllerChanged:)
         name:GCControllerDidDisconnectNotification object:nil];
+#if defined(__IPHONE_OS_VERSION_MAX_ALLOWED) && __IPHONE_OS_VERSION_MAX_ALLOWED >= 180000
+    if(@available(iOS 18.0,*)){
+        /* Keep UIKit's focus engine (especially on an external TV display) from
+           stealing gamepad presses or focusing the overlay's utility buttons. */
+        GCEventInteraction *gamepadInteraction=[GCEventInteraction new];
+        gamepadInteraction.handledEventTypes=GCUIEventTypeGamepad;
+        [self addInteraction:gamepadInteraction];
+    }
+#endif
     return self;
 }
 -(void)didMoveToSuperview {
@@ -801,8 +811,24 @@ static TBChatNode *tb_starsiege_chat_tree(void){
     }
     else [self detachController];
 }
+-(void)dismissQuickChat:(BOOL)clearOwnership {
+    TBQuickChatView *qc=self.quickChat;
+    if(qc){self.quickChat=nil;[qc removeFromSuperview];}
+    if(tb_starsiege){
+        if(clearOwnership)atomic_store(&tb_panel_owns,0);
+        else if(qc)atomic_store(&tb_panel_owns,2);
+    }
+}
 -(void)detachController {
+    [self dismissQuickChat:YES];
     self.controllerUsed=NO;
+    if(tb_starsiege||tb_vengeance){
+        for(GCController *c in GCController.controllers){
+            GCExtendedGamepad *p=c.extendedGamepad;if(!p)continue;
+            p.buttonMenu.pressedChangedHandler=nil;
+            if(!tb_vengeance)for(GCControllerButtonInput *b in @[p.dpad.right,p.dpad.up,p.dpad.down,p.dpad.left,p.buttonA,p.buttonB])b.pressedChangedHandler=nil;
+        }
+    }
     GCExtendedGamepad *pad=self.controller.extendedGamepad;
     pad.valueChangedHandler=nil;
     if(pad)for(GCControllerButtonInput *b in @[pad.buttonA,pad.buttonB,pad.buttonX,pad.buttonY,pad.leftShoulder,pad.rightShoulder,pad.buttonMenu,
@@ -879,6 +905,7 @@ static bool SDLCALL tb_mouse_watch(void *context,SDL_Event *e){
         if(getenv("TRIBESPAD_TOUCH_CONTROLS"))any=NO; /* tests: touch controls even with a controller */
         __weak TBGameControls *weakSelf=self;
         for(GCController *c in GCController.controllers)if(c.extendedGamepad){
+            c.handlerQueue=dispatch_get_main_queue();
             c.extendedGamepad.buttonMenu.pressedChangedHandler=^(GCControllerButtonInput *button,float value,BOOL pressed){
                 (void)button;(void)value;TBGameControls *owner=weakSelf;
                 if(pressed&&UIApplication.sharedApplication.applicationState==UIApplicationStateActive)[owner openMenu];};
@@ -895,6 +922,7 @@ static bool SDLCALL tb_mouse_watch(void *context,SDL_Event *e){
                     else if(what==2)[owner.quickChat moveSelection:1];else [owner.quickChat back];};};
             panel(pad.dpad.right,0);panel(pad.dpad.up,1);panel(pad.dpad.down,2);panel(pad.buttonA,3);panel(pad.dpad.left,4);panel(pad.buttonB,4);
         }
+        if(!any)[self dismissQuickChat:YES];
         BOOL was=self.controllerUsed;
         if(any!=was)fprintf(stderr,"TribesPad controller %s (%s)\n",any?"connected":"disconnected",tb_vengeance?"Vengeance":"Starsiege");
         BOOL wasHiding=was&&TB_HIDE_WITH_CONTROLLER;
@@ -1020,6 +1048,7 @@ static bool SDLCALL tb_mouse_watch(void *context,SDL_Event *e){
     return hit==self?nil:hit;
 }
 -(void)releaseControls {
+    [self dismissQuickChat:YES];
     self.stickAim=CGPointZero;self.lastAimTime=0;
     if(self.controls)tb_mobile_controls_release(self.controls);
     for(TBGamePad *pad in self.pads){pad.finger=nil;pad.held=NO;}
@@ -1146,6 +1175,7 @@ static bool SDLCALL tb_mouse_watch(void *context,SDL_Event *e){
     }
     if(playing==self.inMatch)return;
     self.inMatch=playing;if(playing)self.matchSeen=YES;
+    if(!playing)[self dismissQuickChat:YES];
     fprintf(stderr,"TribesPad overlay: %s\n",playing?"play (touch controls)":"menus");
     [self releaseHeldKeys];
     if(self.zoomed){self.zoomed=NO;[self pushKey:SDL_SCANCODE_A down:NO mod:SDL_KMOD_NONE];}
@@ -1993,6 +2023,7 @@ static UIAction *tb_menu_find(UIMenuElement *e,NSString *path,NSString *want){
     alert.overrideUserInterfaceStyle=UIUserInterfaceStyleDark;[[self presenter] presentViewController:alert animated:YES completion:nil];
 }
 -(void)openMenu {
+    [self dismissQuickChat:YES];
     SDL_Window *window=SDL_GetWindowFromID(self.controls->window);
     if(window)SDL_StopTextInput(window);
     if(self.expanded)[self toggleControls];
