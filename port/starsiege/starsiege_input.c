@@ -397,7 +397,7 @@ void ss_input_pump(_cpu *cpu){
   else if(type==SDL_EVENT_QUIT||type==SDL_EVENT_WINDOW_CLOSE_REQUESTED){
    /* Closing the Mac window or Quit: the game's own WM_CLOSE path quits it. */
    int32_t x,y;uint32_t window=ss_pointer_to_client(0,0,&x,&y);if(window)(void)tribes_post_message(cpu->_pointer_offset,window,0x0010,0,0);}
-  else if(type==SDL_EVENT_WINDOW_FOCUS_LOST){for(unsigned k=1;k<256;k++)if(keys[k])key_change(k,0);for(unsigned b=0;b<8;b++)if(buttons[b])mouse_button(b,0);}
+  else if(type==SDL_EVENT_WINDOW_FOCUS_LOST){pad_release_all();for(unsigned k=1;k<256;k++)if(keys[k])key_change(k,0);for(unsigned b=0;b<8;b++)if(buttons[b])mouse_button(b,0);}
  }
  /* The game draws its own cursor from relative motion: capture the pointer
     while a mouse is acquired exclusively (the window is hidden when headless). */

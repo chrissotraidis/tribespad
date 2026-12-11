@@ -7,7 +7,7 @@ The detailed status, known issues and roadmap. The current release and a summary
 
 1. **TV retest (Chris).** 0.3.2 (8) with [#47](https://github.com/chrissotraidis/tribespad/pull/47) (the Tribes 2 crash on Play, TV display) is on Chris's iPad.
 2. **Mac fullscreen ([#46](https://github.com/chrissotraidis/tribespad/pull/46), Mr-NET247).** The PR's Mac app builds and is signed. Try the fullscreen switch and the Vengeance resolution menu by hand, then merge.
-3. **Open bug.** Starsiege stops taking input with a controller.
+3. **Open bug.** Starsiege stopping controller input has a candidate fix on branch `codex/starsiege-controller-input` (releases quick-chat controller ownership on menu/leave-match/resign/detach/disconnect, fixes `GCController.current` fallback when its `extendedGamepad` is nil, sets main `handlerQueue` and clears handlers on detach, releases controller state on `SDL_EVENT_WINDOW_FOCUS_LOST`, and adds `GCEventInteraction` on iOS 18+ so UIKit focus cannot steal gamepad input); needs a physical iPad/TV retest.
 
 ## Status in detail
 
