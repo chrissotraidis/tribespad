@@ -3,11 +3,21 @@
 The detailed status, known issues and roadmap. The current release and a summary are in the
 [README](../README.md#current-status).
 
+## Release hold: TV/HDMI retest
+
+TV and HDMI changes merged on `main` after `v0.3.1` are intentionally held from a public GitHub Release until verified by hand on a physical TV with a controller. TV display and audio behavior often needs iterative hardware fixes, so `v0.3.1` stays the latest public release until that check passes.
+
+Merged PRs on `main` waiting on the next release:
+
+- [#47](https://github.com/chrissotraidis/tribespad/pull/47): Show TribesPad correctly on an iPad TV (extended display).
+- [#50](https://github.com/chrissotraidis/tribespad/pull/50): Fix Starsiege controller input ownership, fallback, and focus handling.
+- [#51](https://github.com/chrissotraidis/tribespad/pull/51): Fix Mac UI Scale crash, Starsiege server-join crash, and missing Tribes 2 Mac log.
+
 ## To do: week of 7 December 2026
 
 1. **TV retest (Chris).** 0.3.2 (8) with [#47](https://github.com/chrissotraidis/tribespad/pull/47) (the Tribes 2 crash on Play, TV display) is on Chris's iPad.
 2. **Mac fullscreen ([#46](https://github.com/chrissotraidis/tribespad/pull/46), Mr-NET247).** The PR's Mac app builds and is signed. Try the fullscreen switch and the Vengeance resolution menu by hand, then merge.
-3. **Open bug.** Starsiege stopping controller input has a candidate fix on branch `codex/starsiege-controller-input` (releases quick-chat controller ownership on menu/leave-match/resign/detach/disconnect, fixes `GCController.current` fallback when its `extendedGamepad` is nil, sets main `handlerQueue` and clears handlers on detach, releases controller state on `SDL_EVENT_WINDOW_FOCUS_LOST`, and adds `GCEventInteraction` on iOS 18+ so UIKit focus cannot steal gamepad input); needs a physical iPad/TV retest.
+3. **Open bug.** Starsiege stopping controller input has its fix merged in [#50](https://github.com/chrissotraidis/tribespad/pull/50) (releases quick-chat controller ownership on menu/leave-match/resign/detach/disconnect, fixes `GCController.current` fallback when its `extendedGamepad` is nil, sets main `handlerQueue` and clears handlers on detach, releases controller state on `SDL_EVENT_WINDOW_FOCUS_LOST`, and adds `GCEventInteraction` on iOS 18+ so UIKit focus cannot steal gamepad input); needs a physical iPad/TV retest.
 
 ## Status in detail
 
