@@ -11,11 +11,31 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 COMMIT = 'ec16bedd8819c475326f4f1a3063772c6d986e06'
 URL = 'https://github.com/ptitSeb/gl4es.git'
+DEFAULT_XCODE_DEVELOPER_DIR = '/Applications/Xcode.app/Contents/Developer'
+
+
+def configure_developer_dir(env):
+    """Match scripts/build-tribespad.sh: keep an explicit DEVELOPER_DIR, prefer an
+    active Xcode bundle from xcode-select -p, and only fall back to
+    /Applications/Xcode.app when it exists."""
+    if env.get('DEVELOPER_DIR'):
+        return env
+    env.pop('DEVELOPER_DIR', None)
+    try:
+        selected = subprocess.check_output(
+            ['xcode-select', '-p'], text=True, stderr=subprocess.DEVNULL
+        ).strip()
+    except (OSError, subprocess.CalledProcessError):
+        selected = ''
+    if selected.endswith('.app/Contents/Developer') and Path(selected).is_dir():
+        env['DEVELOPER_DIR'] = selected
+    elif Path(DEFAULT_XCODE_DEVELOPER_DIR).is_dir():
+        env['DEVELOPER_DIR'] = DEFAULT_XCODE_DEVELOPER_DIR
+    return env
 
 
 def build(platform):
-    env = dict(os.environ)
-    env.setdefault('DEVELOPER_DIR', '/Applications/Xcode.app/Contents/Developer')
+    env = configure_developer_dir(dict(os.environ))
     ref = ROOT / 'ref/gl4es'
     if not ref.exists():
         subprocess.run(['git', 'clone', URL, str(ref)], check=True)
