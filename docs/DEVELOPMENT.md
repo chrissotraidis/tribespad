@@ -24,7 +24,7 @@ To update only the app icon of an already packaged Mac app, run `build-macos-eng
 
 This development app depends on the prepared workspace assets and is not a portable distribution. See current status for the host audio workaround and the latest runtime boundary.
 
-The build needs Xcode, the pinned LLVM tools, prepared game inputs, translated images and native dependencies. A clean checkout cannot yet reproduce all of those from a single command: cached SRW baseline acquisition remains a setup gap. [Historical build commands](archive/BUILD-HISTORY.md) are retained for investigation; their older status statements are superseded by the current status.
+The build needs Xcode, the pinned LLVM tools, prepared game inputs, translated images and native dependencies. `scripts/build-tribespad.sh` and `scripts/build-gl4es-mobile.py` respect `DEVELOPER_DIR`, prefer an active Xcode bundle from `xcode-select -p`, and only fall back to `/Applications/Xcode.app/Contents/Developer` when it exists (so non-default Xcode paths and macOS-only Command Line Tools setups work without editing scripts). A clean checkout cannot yet reproduce all of those from a single command: cached SRW baseline acquisition remains a setup gap. [Historical build commands](archive/BUILD-HISTORY.md) are retained for investigation; their older status statements are superseded by the current status.
 
 ## Full original engine on iPad Simulator
 
